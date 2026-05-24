@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Hasil Apriori Spotify</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="topbar">
+        <div>
+            <p class="badge">Hasil Analisis</p>
+            <h1>Association Rules Spotify</h1>
+            <p class="subtitle">
+                Missing: {{ missing_method }} |
+                Outlier: {{ outlier_method }} |
+                Support: {{ min_support }} |
+                Confidence: {{ min_confidence }} |
+                Zhang: {{ min_zhang }}
+            </p>
+        </div>
+
+        <a href="/" class="back-btn">Kembali</a>
+    </div>
+
+    <section class="stats">
+        <div class="stat-card">
+            <p>Total Data Awal</p>
+            <h2>{{ summary.total_raw }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Setelah Cleaning</p>
+            <h2>{{ summary.total_after_cleaning }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Data Digunakan</p>
+            <h2>{{ summary.total_after_outlier }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Data Terhapus</p>
+            <h2>{{ summary.total_removed }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Frequent Itemsets</p>
+            <h2>{{ summary.frequent_itemsets }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Rules</p>
+            <h2>{{ summary.total_rules }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Avg Confidence</p>
+            <h2>{{ "%.3f"|format(summary.avg_confidence) }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Avg Lift</p>
+            <h2>{{ "%.3f"|format(summary.avg_lift) }}</h2>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Ringkasan Evaluasi</h2>
+
+        <div class="mini-grid">
+            <div>
+                <p>Avg Support</p>
+                <strong>{{ "%.3f"|format(summary.avg_support) }}</strong>
+            </div>
+            <div>
+                <p>Avg Leverage</p>
+                <strong>{{ "%.3f"|format(summary.avg_leverage) }}</strong>
+            </div>
+            <div>
+                <p>Avg Conviction</p>
+                <strong>{{ "%.3f"|format(summary.avg_conviction) }}</strong>
+            </div>
+            <div>
+                <p>Avg Zhang's Metric</p>
+                <strong>{{ "%.3f"|format(summary.avg_zhangs_metric) }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="chart-grid">
+    <div class="card">
+        <h2>Support vs Confidence</h2>
+        <p class="subtitle">
+            Grafik ini menunjukkan sebaran association rules berdasarkan nilai support dan confidence.
+        </p>
+        <canvas id="scatterChart"></canvas>
+    </div>
+
+    <div class="card">
+        <h2>Top 10 Lift Tertinggi</h2>
+        <p class="subtitle">
+            Grafik ini menampilkan 10 rules dengan nilai lift tertinggi.
+        </p>
+        <canvas id="liftChart"></canvas>
+    </div>
+</section>
+
+    <section class="card">
+        <h2>Rekomendasi Berbasis Asosiasi</h2>
+
+        {% if selected_item %}
+            <p class="subtitle">
+                Input item: <b>{{ selected_item }}</b>
+            </p>
+
+            {% if recommendations %}
+                <div class="recommendation-list">
+                    {% for rec in recommendations %}
+                    <div class="recommendation-card">
+                        <p>Jika terdapat <b>{{ rec.input }}</b>, maka item yang berasosiasi:</p>
+                        <h3>{{ rec.recommendation }}</h3>
+                        <small>
+                            Support: {{ "%.3f"|format(rec.support) }} |
+                            Confidence: {{ "%.3f"|format(rec.confidence) }} |
+                            Lift: {{ "%.3f"|format(rec.lift) }}
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="warning">
+                    Tidak ditemukan rekomendasi asosiasi untuk item tersebut.
+                </div>
+            {% endif %}
+        {% else %}
+            <p class="subtitle">
+                Tidak ada item rekomendasi yang dipilih. Isi item pada halaman awal untuk melihat rekomendasi asosiasi.
+            </p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>Association Rules</h2>
+
+        {% if rules %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Antecedents</th>
+                        <th>Consequents</th>
+                        <th>Support</th>
+                        <th>Confidence</th>
+                        <th>Lift</th>
+                        <th>Leverage</th>
+                        <th>Conviction</th>
+                        <th>Zhang</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rule in rules %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><span class="tag blue">{{ rule.antecedents }}</span></td>
+                        <td><span class="tag green">{{ rule.consequents }}</span></td>
+                        <td>{{ "%.3f"|format(rule.support) }}</td>
+                        <td>{{ "%.3f"|format(rule.confidence) }}</td>
+                        <td>{{ "%.3f"|format(rule.lift) }}</td>
+                        <td>{{ "%.3f"|format(rule.leverage) }}</td>
+                        <td>{{ "%.3f"|format(rule.conviction) }}</td>
+                        <td>
+                            {% if rule.zhangs_metric is defined %}
+                                {{ "%.3f"|format(rule.zhangs_metric) }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <div class="warning">
+                Tidak ada association rules yang terbentuk. Coba turunkan minimum support atau confidence.
+            </div>
+        {% endif %}
+    </section>
+</div>
+
+<script>
+    const rulesData = JSON.parse('{{ chart_rules | tojson | safe }}');
+    const scatterData = rulesData.map((rule) => ({
+        x: rule.support,
+        y: rule.confidence
+    }));
+
+    const scatterCtx = document.getElementById('scatterChart');
+
+    if (scatterCtx) {
+        new Chart(scatterCtx, {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'Association Rules',
+                    data: scatterData,
+                    pointRadius: 6,
+                    pointHoverRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#e2e8f0'
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const rule = rulesData[context.dataIndex];
+                                return [
+                                    'Rule: ' + rule.antecedents + ' → ' + rule.consequents,
+                                    'Support: ' + Number(rule.support).toFixed(3),
+                                    'Confidence: ' + Number(rule.confidence).toFixed(3),
+                                    'Lift: ' + Number(rule.lift).toFixed(3)
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Support',
+                            color: '#cbd5e1'
+                        },
+                        ticks: {
+                            color: '#cbd5e1'
+                        },
+                        grid: {
+                            color: 'rgba(148,163,184,.15)'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Confidence',
+                            color: '#cbd5e1'
+                        },
+                        ticks: {
+                            color: '#cbd5e1'
+                        },
+                        grid: {
+                            color: 'rgba(148,163,184,.15)'
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    const liftLabels = rulesData.map((rule, index) => {
+        return 'Rule ' + (index + 1);
+    });
+
+    const liftValues = rulesData.map((rule) => rule.lift);
+
+    const liftCtx = document.getElementById('liftChart');
+
+    if (liftCtx) {
+        new Chart(liftCtx, {
+            type: 'bar',
+            data: {
+                labels: liftLabels,
+                datasets: [{
+                    label: 'Lift',
+                    data: liftValues,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#e2e8f0'
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const rule = rulesData[context.dataIndex];
+                                return [
+                                    'Rule: ' + rule.antecedents + ' → ' + rule.consequents,
+                                    'Lift: ' + Number(rule.lift).toFixed(3),
+                                    'Confidence: ' + Number(rule.confidence).toFixed(3)
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: '#cbd5e1'
+                        },
+                        grid: {
+                            color: 'rgba(148,163,184,.15)'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Lift',
+                            color: '#cbd5e1'
+                        },
+                        ticks: {
+                            color: '#cbd5e1'
+                        },
+                        grid: {
+                            color: 'rgba(148,163,184,.15)'
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

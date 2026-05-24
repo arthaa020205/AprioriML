@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Spotify Apriori Association</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+    <section class="hero">
+        <div>
+            <p class="badge">Association Rule Mining</p>
+            <h1>Spotify Apriori Analysis</h1>
+            <p class="subtitle">
+                Sistem analisis pola asosiasi karakteristik lagu Spotify menggunakan algoritma Apriori.
+                Output sistem berupa association rules dan rekomendasi berbasis pola asosiasi.
+            </p>
+        </div>
+    </section>
+
+    <section class="grid">
+        <div class="card">
+            <h2>Alur Sistem</h2>
+
+            <div class="step">
+                <span>1</span>
+                <p>Dataset Spotify dibersihkan melalui formatting data, missing value handling, dan duplicate removal.</p>
+            </div>
+
+            <div class="step">
+                <span>2</span>
+                <p>Data numerik dinormalisasi lalu diubah menjadi kategori seperti High Energy, Danceable, dan Happy Mood.</p>
+            </div>
+
+            <div class="step">
+                <span>3</span>
+                <p>Data diubah menjadi transaksi dan diproses menggunakan algoritma Apriori.</p>
+            </div>
+
+            <div class="step">
+                <span>4</span>
+                <p>Sistem menampilkan support, confidence, lift, leverage, conviction, dan Zhang's Metric.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Parameter Analisis</h2>
+
+            <form action="/process" method="post">
+                <label>Missing Value Handling</label>
+                <select name="missing_method">
+                    <option value="drop">Drop Missing Value</option>
+                    <option value="mean">Mean Imputation</option>
+                </select>
+
+                <label>Outlier Handling</label>
+                <select name="outlier_method">
+                    <option value="keep">Tanpa Outlier Removal</option>
+                    <option value="remove">Dengan Outlier Removal IQR</option>
+                </select>
+
+                <label>Minimum Support</label>
+                <input type="number" name="min_support" step="0.01" min="0.01" max="1" value="0.05" required>
+                <small>Semakin kecil nilainya, semakin banyak frequent itemsets yang terbentuk.</small>
+
+                <label>Minimum Confidence</label>
+                <input type="number" name="min_confidence" step="0.01" min="0.01" max="1" value="0.5" required>
+                <small>Semakin besar nilainya, semakin ketat association rules yang lolos.</small>
+
+                <label>Minimum Zhang's Metric</label>
+                <input type="number" name="min_zhang" step="0.01" min="-1" max="1" value="0.0" required>
+                <small>Nilai positif menunjukkan hubungan asosiasi positif.</small>
+
+                <label>Item untuk Rekomendasi Asosiasi</label>
+                <input type="text" name="selected_item" placeholder="Contoh: dance pop, Danceable, High Energy">
+
+                <button type="submit">Jalankan Analisis Apriori</button>
+            </form>
+        </div>
+    </section>
+</div>
+
+</body>
+</html>
